@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Automated Client Onboarding — Ngozi Anyasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --accent:    #E8733A;
+      --accent2:   #C8922A;
+      --bg:        #FDF6EE;
+      --bg2:       #FEF0E2;
+      --surface:   #FFFFFF;
+      --border:    rgba(200,140,100,0.18);
+      --text:      #2C1A0E;
+      --mid:       #5C3D26;
+      --muted:     #9A7060;
+      --green:     #2E7D52;
+      --green-bg:  #EAF5EE;
+      --blue:      #1565C0;
+      --blue-bg:   #E8F0FE;
+      --code-bg:   #1E1410;
+      --code-text: #F5C4A0;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.7; font-size: 16px;
+    }
+    a { color: var(--accent); }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #1A2A1A 0%, #1E3A2A 50%, #2A4A1A 100%);
+      padding: 4rem 2rem 3rem; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 75% 50%, rgba(100,200,100,.15) 0%, transparent 65%);
+    }
+    .header-content { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+    .header-label {
+      display: inline-block;
+      font-size: .7rem; font-weight: 600; letter-spacing: .18em;
+      text-transform: uppercase; color: #6FCF97;
+      background: rgba(111,207,151,.15); border: 1px solid rgba(111,207,151,.3);
+      padding: .35rem 1rem; border-radius: 100px; margin-bottom: 1.5rem;
+    }
+    header h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 400; color: #E8F5E9;
+      line-height: 1.2; margin-bottom: 1rem;
+    }
+    header h1 em { font-style: italic; color: #6FCF97; }
+    header p {
+      font-size: 1.05rem; color: rgba(232,245,233,.72);
+      font-weight: 300; max-width: 600px; margin: 0 auto 2rem;
+    }
+    .header-meta {
+      display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
+    }
+    .meta-item {
+      display: flex; align-items: center; gap: .5rem;
+      font-size: .8rem; color: rgba(232,245,233,.6); font-weight: 500;
+    }
+    .meta-dot { color: #6FCF97; }
+
+    /* ── LAYOUT ── */
+    .page { max-width: 880px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+
+    /* ── SECTION HEADINGS ── */
+    .sec-num {
+      font-size: .68rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--accent);
+      display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem;
+    }
+    .sec-num::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.6rem; font-weight: 400;
+      color: var(--text); margin-bottom: 1.25rem;
+    }
+    h3 {
+      font-size: 1rem; font-weight: 600; color: var(--text);
+      margin-bottom: .65rem; margin-top: 1.75rem;
+    }
+    p { color: var(--mid); font-weight: 300; margin-bottom: 1rem; line-height: 1.8; }
+    section { margin-bottom: 3.5rem; }
+
+    /* ── SUMMARY CARDS ── */
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem;
+    }
+    .sum-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.25rem; text-align: center;
+      box-shadow: 0 2px 16px rgba(200,120,60,.08);
+    }
+    .sum-num {
+      font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 400;
+      color: var(--accent); line-height: 1;
+    }
+    .sum-label { font-size: .72rem; color: var(--muted); font-weight: 500; margin-top: .3rem; }
+
+    /* ── WORKFLOW DIAGRAM ── */
+    .workflow-diagram {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 2.5rem 2rem;
+      margin: 1.5rem 0;
+      box-shadow: 0 2px 24px rgba(200,120,60,.07);
+      overflow-x: auto;
+    }
+    .workflow-title {
+      font-size: .72rem; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--muted);
+      text-align: center; margin-bottom: 2rem;
+    }
+    .wf-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; flex-wrap: nowrap; min-width: 600px;
+    }
+    .wf-node {
+      display: flex; flex-direction: column; align-items: center;
+      gap: .5rem; flex-shrink: 0;
+    }
+    .wf-icon-wrap {
+      width: 64px; height: 64px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,.1);
+      position: relative;
+    }
+    .wf-icon-wrap.trigger  { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); }
+    .wf-icon-wrap.email    { background: linear-gradient(135deg, #FFF3E0, #FFE0B2); }
+    .wf-icon-wrap.wait     { background: linear-gradient(135deg, #E8EAF6, #C5CAE9); }
+    .wf-node-label {
+      font-size: .68rem; font-weight: 600; color: var(--text);
+      text-align: center; max-width: 72px; line-height: 1.3;
+    }
+    .wf-node-sub {
+      font-size: .6rem; color: var(--muted); text-align: center; max-width: 72px;
+    }
+    .wf-arrow {
+      width: 32px; height: 2px; background: var(--border);
+      flex-shrink: 0; position: relative; margin: 0 2px; margin-bottom: 28px;
+    }
+    .wf-arrow::after {
+      content: '▶'; position: absolute; right: -6px; top: 50%;
+      transform: translateY(-50%); font-size: .55rem; color: var(--muted);
+    }
+    .wf-node-num {
+      position: absolute; top: -8px; right: -8px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      font-size: .6rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── PROBLEM BOX ── */
+    .problem-box {
+      background: #FDF4F3; border: 1px solid #F5C6C2;
+      border-left: 4px solid #C0392B;
+      border-radius: 10px; padding: 1.5rem; margin: 1.25rem 0;
+    }
+    .pb-title { font-size: .82rem; font-weight: 700; color: #C0392B; margin-bottom: .75rem; }
+    .pb-items { display: flex; flex-direction: column; gap: .5rem; }
+    .pb-item { display: flex; gap: .75rem; align-items: flex-start; }
+    .pb-x { color: #C0392B; font-weight: 700; font-size: .9rem; flex-shrink: 0; }
+    .pb-text { font-size: .85rem; color: #7B2424; line-height: 1.5; }
+
+    .solution-box {
+      background: var(--green-bg); border: 1px solid #B7DFCA;
+      border-left: 4px solid var(--green);
+      border-radius: 10px; padding: 1.5rem; margin: 1.25rem 0;
+    }
+    .sb-title { font-size: .82rem; font-weight: 700; color: var(--green); margin-bottom: .75rem; }
+    .sb-item { display: flex; gap: .75rem; align-items: flex-start; margin-bottom: .5rem; }
+    .sb-check { color: var(--green); font-weight: 700; flex-shrink: 0; }
+    .sb-text { font-size: .85rem; color: #1B5E3A; line-height: 1.5; }
+
+    /* ── NODE CARDS ── */
+    .node-cards { display: flex; flex-direction: column; gap: 1.25rem; margin: 1.5rem 0; }
+    .node-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 2px 16px rgba(200,120,60,.07);
+    }
+    .nc-header {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .nc-num {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; font-weight: 700; font-size: .82rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nc-icon { font-size: 1.3rem; }
+    .nc-title { font-size: .95rem; font-weight: 600; color: var(--text); }
+    .nc-type {
+      margin-left: auto; font-size: .65rem; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: .2rem .65rem; border-radius: 4px;
+    }
+    .type-trigger { background: var(--green-bg); color: var(--green); }
+    .type-action  { background: #FFF3E0; color: #E65100; }
+    .type-wait    { background: var(--blue-bg); color: var(--blue); }
+    .nc-body { padding: 1.25rem 1.5rem; }
+    .nc-body p { font-size: .88rem; margin-bottom: .75rem; }
+    .nc-config {
+      background: var(--bg2); border-radius: 8px; padding: 1rem 1.25rem;
+      font-size: .82rem; color: var(--mid);
+    }
+    .nc-config-row {
+      display: flex; gap: .75rem; padding: .35rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .nc-config-row:last-child { border-bottom: none; }
+    .nc-key { font-weight: 600; color: var(--text); min-width: 120px; flex-shrink: 0; }
+    .nc-val { color: var(--mid); }
+    .nc-val code {
+      font-family: 'JetBrains Mono', monospace; font-size: .78rem;
+      background: rgba(232,115,58,.1); color: var(--accent);
+      padding: .1rem .4rem; border-radius: 4px;
+    }
+
+    /* ── EMAIL PREVIEW ── */
+    .email-preview {
+      border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; margin: 1.25rem 0;
+      box-shadow: 0 2px 16px rgba(0,0,0,.06);
+    }
+    .ep-bar {
+      background: var(--bg2); padding: .75rem 1.25rem;
+      display: flex; align-items: center; gap: .75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .ep-dots { display: flex; gap: .35rem; }
+    .ep-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .ep-d1 { background: #FF5F57; }
+    .ep-d2 { background: #FEBC2E; }
+    .ep-d3 { background: #28C840; }
+    .ep-label { font-size: .72rem; color: var(--muted); font-weight: 500; }
+    .ep-fields { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+    .ep-field {
+      display: flex; gap: .75rem; padding: .3rem 0; font-size: .82rem;
+    }
+    .ep-field-key { font-weight: 600; color: var(--muted); min-width: 60px; }
+    .ep-field-val { color: var(--text); }
+    .ep-field-val .dynamic {
+      background: rgba(232,115,58,.12); color: var(--accent);
+      padding: .05rem .35rem; border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+    }
+    .ep-body { padding: 1.5rem; font-size: .88rem; color: var(--mid); line-height: 1.8; white-space: pre-line; }
+
+    /* ── RESULTS / IMPACT ── */
+    .impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+    .impact-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(200,120,60,.07);
+    }
+    .ic-icon { font-size: 1.5rem; margin-bottom: .75rem; }
+    .ic-num {
+      font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 400;
+      color: var(--accent); line-height: 1; margin-bottom: .25rem;
+    }
+    .ic-label { font-size: .78rem; font-weight: 600; color: var(--text); margin-bottom: .25rem; }
+    .ic-desc { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+
+    /* ── SKILLS ── */
+    .skill-tags { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+    .stag {
+      padding: .35rem .9rem; border-radius: 6px;
+      font-size: .75rem; font-weight: 600;
+      background: rgba(232,115,58,.1); color: var(--accent);
+      border: 1px solid rgba(232,115,58,.2);
+    }
+
+    /* ── OUTCOME BOX ── */
+    .outcome-box {
+      background: linear-gradient(135deg, #1A2A1A, #2A3A1A);
+      border-radius: 16px; padding: 2.5rem;
+      color: #E8F5E9; margin-top: 1.5rem;
+      position: relative; overflow: hidden;
+    }
+    .outcome-box::before {
+      content: '';
+      position: absolute; top: -40px; right: -40px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: rgba(111,207,151,.12); filter: blur(40px);
+    }
+    .outcome-box h3 {
+      color: #6FCF97; font-family: 'Fraunces', serif;
+      font-size: 1.3rem; font-weight: 400; margin-bottom: 1rem; margin-top: 0;
+    }
+    .outcome-box p { color: rgba(232,245,233,.78); font-weight: 300; }
+    .outcome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.25rem; }
+    .outcome-item {
+      background: rgba(255,255,255,.07); border-radius: 10px;
+      padding: 1rem 1.2rem; border: 1px solid rgba(255,255,255,.1);
+    }
+    .oi-title { font-size: .82rem; font-weight: 600; color: #A5D6A7; margin-bottom: .25rem; }
+    .oi-desc  { font-size: .78rem; color: rgba(232,245,233,.62); line-height: 1.5; }
+
+    /* ── AUTHOR ── */
+    .author-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.75rem;
+      display: flex; align-items: center; gap: 1.5rem;
+      box-shadow: 0 2px 16px rgba(200,120,60,.08);
+      margin-top: 3rem;
+    }
+    .author-avatar {
+      width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.75rem;
+    }
+    .author-name { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 400; color: var(--text); }
+    .author-title { font-size: .8rem; color: var(--muted); margin-bottom: .5rem; }
+    .author-links { display: flex; gap: .75rem; }
+    .author-link {
+      font-size: .75rem; font-weight: 600; color: var(--accent);
+      background: rgba(232,115,58,.1); padding: .3rem .75rem;
+      border-radius: 5px; border: 1px solid rgba(232,115,58,.2);
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid { grid-template-columns: repeat(2,1fr); }
+      .impact-grid  { grid-template-columns: 1fr; }
+      .outcome-grid { grid-template-columns: 1fr; }
+      .author-card  { flex-direction: column; text-align: center; }
+      .wf-row { gap: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="header-content">
+    <div class="header-label">n8n Automation · Portfolio Project 2</div>
+    <h1>Automated Client<br><em>Onboarding Workflow</em></h1>
+    <p>A fully automated 7-day email sequence that triggers the moment a new client is added to a Google Sheet — zero manual work required after setup.</p>
+    <div class="header-meta">
+      <div class="meta-item"><span class="meta-dot">●</span> Ngozi Anyasi</div>
+      <div class="meta-item"><span class="meta-dot">●</span> n8n · Gmail · Google Sheets</div>
+      <div class="meta-item"><span class="meta-dot">●</span> 6 nodes · 3 automated emails</div>
+      <div class="meta-item"><span class="meta-dot">●</span> Live &amp; deployed</div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- SUMMARY -->
+  <section>
+    <div class="summary-grid">
+      <div class="sum-card">
+        <div class="sum-num">6</div>
+        <div class="sum-label">Workflow Nodes</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-num">3</div>
+        <div class="sum-label">Automated Emails</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-num">7</div>
+        <div class="sum-label">Day Sequence</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-num">0</div>
+        <div class="sum-label">Manual Steps</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 OVERVIEW -->
+  <section>
+    <div class="sec-num">01 &nbsp;·&nbsp; Project Overview</div>
+    <h2>The Business Problem</h2>
+    <p>When a new client signs up, the first 7 days are critical. They need to feel welcomed, supported, and guided — but most small businesses handle this entirely by hand. Someone has to remember to send a welcome email, then follow up a few days later, then send resources a week in.</p>
+    <p>This is inconsistent, time-consuming, and error-prone. Clients fall through the cracks. Follow-ups get forgotten. The first impression suffers — exactly when it matters most.</p>
+
+    <div class="problem-box">
+      <div class="pb-title">❌ The Manual Process — Before Automation</div>
+      <div class="pb-items">
+        <div class="pb-item"><div class="pb-x">✗</div><div class="pb-text">New client added → someone must remember to send a welcome email manually</div></div>
+        <div class="pb-item"><div class="pb-x">✗</div><div class="pb-text">Day 3 follow-up relies on a person remembering to check — often forgotten</div></div>
+        <div class="pb-item"><div class="pb-x">✗</div><div class="pb-text">Day 7 resource email inconsistently sent or skipped entirely</div></div>
+        <div class="pb-item"><div class="pb-x">✗</div><div class="pb-text">Each email personalised manually — slow and prone to copy-paste errors</div></div>
+        <div class="pb-item"><div class="pb-x">✗</div><div class="pb-text">No central record of which clients received which emails</div></div>
+      </div>
+    </div>
+
+    <div class="solution-box">
+      <div class="sb-title">✅ After Automation — What This Workflow Does</div>
+      <div class="sb-item"><div class="sb-check">✓</div><div class="sb-text">New row added to Google Sheet → workflow triggers automatically within 60 seconds</div></div>
+      <div class="sb-item"><div class="sb-check">✓</div><div class="sb-text">Personalised welcome email sent instantly with client's name pulled from the sheet</div></div>
+      <div class="sb-item"><div class="sb-check">✓</div><div class="sb-text">Day 3 check-in sent automatically — no human needed</div></div>
+      <div class="sb-item"><div class="sb-check">✓</div><div class="sb-text">Day 7 resource pack delivered on schedule, every single time</div></div>
+      <div class="sb-item"><div class="sb-check">✓</div><div class="sb-text">Entire sequence runs for unlimited clients simultaneously — zero extra effort</div></div>
+    </div>
+  </section>
+
+  <!-- 02 WORKFLOW DIAGRAM -->
+  <section>
+    <div class="sec-num">02 &nbsp;·&nbsp; Workflow Architecture</div>
+    <h2>How the Automation Works</h2>
+    <p>The workflow is built in n8n and consists of 6 connected nodes. Each node is one step in the sequence. Data flows left to right — the client's name and email travel through every node automatically.</p>
+
+    <div class="workflow-diagram">
+      <div class="workflow-title">Client Onboarding Email Sequence — n8n Workflow</div>
+      <div class="wf-row">
+
+        <div class="wf-node">
+          <div class="wf-icon-wrap trigger">
+            📊
+            <div class="wf-node-num">1</div>
+          </div>
+          <div class="wf-node-label">Google Sheets</div>
+          <div class="wf-node-sub">Trigger on new row</div>
+        </div>
+
+        <div class="wf-arrow"></div>
+
+        <div class="wf-node">
+          <div class="wf-icon-wrap email">
+            ✉️
+            <div class="wf-node-num">2</div>
+          </div>
+          <div class="wf-node-label">Welcome Email</div>
+          <div class="wf-node-sub">Sent instantly</div>
+        </div>
+
+        <div class="wf-arrow"></div>
+
+        <div class="wf-node">
+          <div class="wf-icon-wrap wait">
+            ⏳
+            <div class="wf-node-num">3</div>
+          </div>
+          <div class="wf-node-label">Wait 3 Days</div>
+          <div class="wf-node-sub">Pause</div>
+        </div>
+
+        <div class="wf-arrow"></div>
+
+        <div class="wf-node">
+          <div class="wf-icon-wrap email">
+            💬
+            <div class="wf-node-num">4</div>
+          </div>
+          <div class="wf-node-label">Check-In Email</div>
+          <div class="wf-node-sub">Day 3</div>
+        </div>
+
+        <div class="wf-arrow"></div>
+
+        <div class="wf-node">
+          <div class="wf-icon-wrap wait">
+            ⏳
+            <div class="wf-node-num">5</div>
+          </div>
+          <div class="wf-node-label">Wait 4 Days</div>
+          <div class="wf-node-sub">Pause</div>
+        </div>
+
+        <div class="wf-arrow"></div>
+
+        <div class="wf-node">
+          <div class="wf-icon-wrap email">
+            🎯
+            <div class="wf-node-num">6</div>
+          </div>
+          <div class="wf-node-label">Resources Email</div>
+          <div class="wf-node-sub">Day 7</div>
+        </div>
+
+      </div>
+    </div>
+
+    <p style="font-size:.85rem; color:var(--muted); text-align:center; margin-top:.5rem">
+      The client's name and email address travel through every node automatically — no copy-pasting, no manual personalisation.
+    </p>
+  </section>
+
+  <!-- 03 NODE BREAKDOWN -->
+  <section>
+    <div class="sec-num">03 &nbsp;·&nbsp; Node Configuration</div>
+    <h2>Each Step Explained</h2>
+    <p>Here is a full breakdown of every node in the workflow — what it does, why it exists, and how it is configured.</p>
+
+    <div class="node-cards">
+
+      <div class="node-card">
+        <div class="nc-header">
+          <div class="nc-num">1</div>
+          <div class="nc-icon">📊</div>
+          <div class="nc-title">Google Sheets — Trigger</div>
+          <span class="nc-type type-trigger">Trigger</span>
+        </div>
+        <div class="nc-body">
+          <p>This is the starting point of the entire workflow. n8n watches the Google Sheet every minute. The moment a new row is added, it reads the data from that row and passes it to the next node.</p>
+          <div class="nc-config">
+            <div class="nc-config-row"><span class="nc-key">Sheet Name</span><span class="nc-val">Client Onboarding List</span></div>
+            <div class="nc-config-row"><span class="nc-key">Trigger Event</span><span class="nc-val">Row Added</span></div>
+            <div class="nc-config-row"><span class="nc-key">Data Captured</span><span class="nc-val"><code>client_name</code>, <code>client_email</code>, <code>client_business_type</code>, <code>signup_date</code></span></div>
+            <div class="nc-config-row"><span class="nc-key">Poll Interval</span><span class="nc-val">Every 1 minute</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="node-card">
+        <div class="nc-header">
+          <div class="nc-num">2</div>
+          <div class="nc-icon">✉️</div>
+          <div class="nc-title">Gmail — Send Welcome Email</div>
+          <span class="nc-type type-action">Action</span>
+        </div>
+        <div class="nc-body">
+          <p>Sends a warm, personalised welcome email the moment a new client is detected. The client's name is pulled automatically from the Google Sheet using dynamic expressions — no manual personalisation needed.</p>
+          <div class="nc-config">
+            <div class="nc-config-row"><span class="nc-key">To</span><span class="nc-val"><code>{{ $json.client_email }}</code></span></div>
+            <div class="nc-config-row"><span class="nc-key">Subject</span><span class="nc-val">Welcome! Here's everything you need, <code>{{ $json.client_name }}</code></span></div>
+            <div class="nc-config-row"><span class="nc-key">Timing</span><span class="nc-val">Immediately on trigger</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="node-card">
+        <div class="nc-header">
+          <div class="nc-num">3</div>
+          <div class="nc-icon">⏳</div>
+          <div class="nc-title">Wait — 3 Days</div>
+          <span class="nc-type type-wait">Wait</span>
+        </div>
+        <div class="nc-body">
+          <p>Pauses the workflow for exactly 3 days. During this time the workflow is idle — it does not consume resources or require any attention. After 3 days it automatically resumes and moves to Node 4.</p>
+          <div class="nc-config">
+            <div class="nc-config-row"><span class="nc-key">Duration</span><span class="nc-val">3 Days</span></div>
+            <div class="nc-config-row"><span class="nc-key">Type</span><span class="nc-val">Fixed duration wait</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="node-card">
+        <div class="nc-header">
+          <div class="nc-num">4</div>
+          <div class="nc-icon">💬</div>
+          <div class="nc-title">Gmail — Send Day 3 Check-In</div>
+          <span class="nc-type type-action">Action</span>
+        </div>
+        <div class="nc-body">
+          <p>Sends a friendly check-in email on day 3. This touchpoint is critical for client retention — it shows attentiveness without being pushy. Again fully personalised using the client's name from the original sheet row.</p>
+          <div class="nc-config">
+            <div class="nc-config-row"><span class="nc-key">To</span><span class="nc-val"><code>{{ $json.client_email }}</code></span></div>
+            <div class="nc-config-row"><span class="nc-key">Subject</span><span class="nc-val">Checking in — how are things going, <code>{{ $json.client_name }}</code>?</span></div>
+            <div class="nc-config-row"><span class="nc-key">Timing</span><span class="nc-val">72 hours after signup</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="node-card">
+        <div class="nc-header">
+          <div class="nc-num">5</div>
+          <div class="nc-icon">⏳</div>
+          <div class="nc-title">Wait — 4 More Days</div>
+          <span class="nc-type type-wait">Wait</span>
+        </div>
+        <div class="nc-body">
+          <p>Pauses for another 4 days, bringing the total time from signup to 7 days — a natural first-week milestone and the ideal moment for a resource handoff.</p>
+          <div class="nc-config">
+            <div class="nc-config-row"><span class="nc-key">Duration</span><span class="nc-val">4 Days</span></div>
+            <div class="nc-config-row"><span class="nc-key">Cumulative total</span><span class="nc-val">7 days from signup</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="node-card">
+        <div class="nc-header">
+          <div class="nc-num">6</div>
+          <div class="nc-icon">🎯</div>
+          <div class="nc-title">Gmail — Send Day 7 Resource Pack</div>
+          <span class="nc-type type-action">Action</span>
+        </div>
+        <div class="nc-body">
+          <p>The final email in the sequence delivers a curated set of resources to help the client move forward. Sent exactly 7 days after signup — automatically, with no reminder needed from anyone.</p>
+          <div class="nc-config">
+            <div class="nc-config-row"><span class="nc-key">To</span><span class="nc-val"><code>{{ $json.client_email }}</code></span></div>
+            <div class="nc-config-row"><span class="nc-key">Subject</span><span class="nc-val">Your starter resource pack, <code>{{ $json.client_name }}</code> 🎯</span></div>
+            <div class="nc-config-row"><span class="nc-key">Timing</span><span class="nc-val">168 hours (7 days) after signup</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 04 EMAIL PREVIEWS -->
+  <section>
+    <div class="sec-num">04 &nbsp;·&nbsp; Email Previews</div>
+    <h2>What Each Email Looks Like</h2>
+    <p>Every email is personalised using dynamic data from the Google Sheet. The <span style="font-family:'JetBrains Mono',monospace;font-size:.85rem;background:rgba(232,115,58,.1);color:var(--accent);padding:.1rem .4rem;border-radius:4px">{{ $json.client_name }}</span> expression is replaced automatically with the real client's name when the email sends.</p>
+
+    <h3>Email 1 — Welcome (Sent immediately)</h3>
+    <div class="email-preview">
+      <div class="ep-bar">
+        <div class="ep-dots"><span class="ep-d1"></span><span class="ep-d2"></span><span class="ep-d3"></span></div>
+        <div class="ep-label">Gmail — Automated Message</div>
+      </div>
+      <div class="ep-fields">
+        <div class="ep-field"><span class="ep-field-key">From:</span><span class="ep-field-val">Ngozi Anyasi &lt;ng.anyasi@gmail.com&gt;</span></div>
+        <div class="ep-field"><span class="ep-field-key">To:</span><span class="ep-field-val"><span class="dynamic">{{ $json.client_email }}</span></span></div>
+        <div class="ep-field"><span class="ep-field-key">Subject:</span><span class="ep-field-val">Welcome! Here's everything you need to get started, <span class="dynamic">{{ $json.client_name }}</span></span></div>
+      </div>
+      <div class="ep-body">Hi {{ client_name }},
+
+Welcome — and congratulations on taking this step for your business!
+
+I'm so glad you're here. Over the next few days, I'll be sending you a short series of emails to help you get the most out of working together.
+
+Here's what's coming:
+→ Day 3: A quick check-in to see how you're settling in
+→ Day 7: A handpicked set of resources to help you hit the ground running
+
+In the meantime, if you have any questions at all — just reply to this email.
+
+Warm regards,
+Ngozi Anyasi</div>
+    </div>
+
+    <h3>Email 2 — Check-In (Day 3)</h3>
+    <div class="email-preview">
+      <div class="ep-bar">
+        <div class="ep-dots"><span class="ep-d1"></span><span class="ep-d2"></span><span class="ep-d3"></span></div>
+        <div class="ep-label">Gmail — Automated Message · Sent 72 hours after signup</div>
+      </div>
+      <div class="ep-fields">
+        <div class="ep-field"><span class="ep-field-key">Subject:</span><span class="ep-field-val">Checking in — how are things going, <span class="dynamic">{{ $json.client_name }}</span>?</span></div>
+      </div>
+      <div class="ep-body">Hi {{ client_name }},
+
+It's been a few days and I just wanted to check in.
+
+How are things going so far? Is there anything you're unsure about or anything you'd like to talk through?
+
+This is a great time to:
+→ Review any notes or documents I've shared with you
+→ Think about what your biggest priority is right now
+→ Drop me a reply with any questions
+
+I'm here and happy to help.
+
+Warm regards,
+Ngozi Anyasi</div>
+    </div>
+
+    <h3>Email 3 — Resources (Day 7)</h3>
+    <div class="email-preview">
+      <div class="ep-bar">
+        <div class="ep-dots"><span class="ep-d1"></span><span class="ep-d2"></span><span class="ep-d3"></span></div>
+        <div class="ep-label">Gmail — Automated Message · Sent 7 days after signup</div>
+      </div>
+      <div class="ep-fields">
+        <div class="ep-field"><span class="ep-field-key">Subject:</span><span class="ep-field-val">Your starter resource pack, <span class="dynamic">{{ $json.client_name }}</span> 🎯</span></div>
+      </div>
+      <div class="ep-body">Hi {{ client_name }},
+
+You've made it to the end of your first week — brilliant!
+
+As promised, here is a handpicked set of resources:
+
+📌 RESOURCE 1 — Getting Organised
+Start by mapping out your top 3 business priorities this month.
+
+📌 RESOURCE 2 — Saving Time with AI
+Try using Claude (claude.ai) to help you draft emails and brainstorm ideas.
+
+📌 RESOURCE 3 — Automating Your Workflow
+Look into n8n or Zapier for automating repetitive tasks.
+
+Warmly,
+Ngozi Anyasi</div>
+    </div>
+  </section>
+
+  <!-- 05 RESULTS -->
+  <section>
+    <div class="sec-num">05 &nbsp;·&nbsp; Business Impact</div>
+    <h2>What This Automation Delivers</h2>
+
+    <div class="impact-grid">
+      <div class="impact-card">
+        <div class="ic-icon">⏱</div>
+        <div class="ic-num">~3 hrs</div>
+        <div class="ic-label">Saved Per 10 New Clients</div>
+        <div class="ic-desc">Manual onboarding takes ~20 minutes per client. This workflow reduces that to zero ongoing effort.</div>
+      </div>
+      <div class="impact-card">
+        <div class="ic-icon">🎯</div>
+        <div class="ic-num">100%</div>
+        <div class="ic-label">Consistency Rate</div>
+        <div class="ic-desc">Every client receives the exact same professional sequence — no one gets forgotten or receives a different experience.</div>
+      </div>
+      <div class="impact-card">
+        <div class="ic-icon">⚡</div>
+        <div class="ic-num">&lt; 60s</div>
+        <div class="ic-label">Trigger Response Time</div>
+        <div class="ic-desc">From new row added to welcome email in the client's inbox — under one minute, automatically.</div>
+      </div>
+      <div class="impact-card">
+        <div class="ic-icon">∞</div>
+        <div class="ic-num">Unlimited</div>
+        <div class="ic-label">Simultaneous Clients</div>
+        <div class="ic-desc">The workflow handles one client or one hundred simultaneously — the effort required from the business is identical: zero.</div>
+      </div>
+    </div>
+
+    <div class="outcome-box">
+      <h3>The bigger picture</h3>
+      <p>This workflow is a template that can be adapted for any business that onboards clients — coaches, consultants, freelancers, e-commerce stores, service businesses. The same pattern (trigger → action → wait → action) can be extended to include appointment reminders, payment follow-ups, satisfaction surveys, and more.</p>
+      <div class="outcome-grid">
+        <div class="outcome-item">
+          <div class="oi-title">✅ Scalable immediately</div>
+          <div class="oi-desc">Works for 1 client or 1,000 — no extra setup required.</div>
+        </div>
+        <div class="outcome-item">
+          <div class="oi-title">✅ Fully personalised</div>
+          <div class="oi-desc">Every email uses the client's real name — feels human, runs automatically.</div>
+        </div>
+        <div class="outcome-item">
+          <div class="oi-title">✅ Easy to update</div>
+          <div class="oi-desc">Email content can be changed in n8n in minutes without rebuilding the workflow.</div>
+        </div>
+        <div class="outcome-item">
+          <div class="oi-title">✅ Extensible</div>
+          <div class="oi-desc">Additional nodes can be added — Slack notifications, CRM updates, invoice triggers.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 SKILLS -->
+  <section>
+    <div class="sec-num">06 &nbsp;·&nbsp; Skills Demonstrated</div>
+    <h2>What This Project Shows</h2>
+    <p>This project demonstrates the following technical and professional capabilities:</p>
+    <div class="skill-tags">
+      <span class="stag">n8n Workflow Automation</span>
+      <span class="stag">Google Sheets Integration</span>
+      <span class="stag">Gmail API</span>
+      <span class="stag">Trigger-based Logic</span>
+      <span class="stag">Dynamic Expressions</span>
+      <span class="stag">Wait / Delay Nodes</span>
+      <span class="stag">Email Sequence Design</span>
+      <span class="stag">No-Code Automation</span>
+      <span class="stag">Client Onboarding Systems</span>
+      <span class="stag">Business Process Design</span>
+      <span class="stag">Workflow Testing &amp; Deployment</span>
+    </div>
+  </section>
+
+  <!-- AUTHOR -->
+  <div class="author-card">
+    <div class="author-avatar">👩🏾‍💼</div>
+    <div>
+      <div class="author-name">Ngozi Anyasi</div>
+      <div class="author-title">AI Workflow Assistant · Lagos, Nigeria · Available for Remote Work</div>
+      <div class="author-links">
+        <a href="mailto:ng.anyasi@gmail.com" class="author-link">✉ ng.anyasi@gmail.com</a>
+        <a href="https://www.linkedin.com/in/ngozi-anyasi" class="author-link">💼 LinkedIn</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

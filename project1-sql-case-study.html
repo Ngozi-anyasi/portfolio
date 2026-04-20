@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Customer Data Cleaning — Ngozi Anyasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --accent:   #E8733A;
+      --accent2:  #C8922A;
+      --bg:       #FDF6EE;
+      --bg2:      #FEF0E2;
+      --surface:  #FFFFFF;
+      --border:   rgba(200,140,100,0.18);
+      --text:     #2C1A0E;
+      --mid:      #5C3D26;
+      --muted:    #9A7060;
+      --green:    #2E7D52;
+      --green-bg: #EAF5EE;
+      --red:      #C0392B;
+      --red-bg:   #FDECEA;
+      --code-bg:  #1E1410;
+      --code-text:#F5C4A0;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.7; font-size: 16px;
+    }
+    a { color: var(--accent); }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #2C1A0E 0%, #4A2810 60%, #6B3A18 100%);
+      padding: 4rem 2rem 3rem; text-align: center; position: relative; overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 70% 50%, rgba(232,115,58,.25) 0%, transparent 65%);
+    }
+    .header-content { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+    .header-label {
+      display: inline-block;
+      font-size: .7rem; font-weight: 600; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--accent);
+      background: rgba(232,115,58,.18); border: 1px solid rgba(232,115,58,.35);
+      padding: .35rem 1rem; border-radius: 100px; margin-bottom: 1.5rem;
+    }
+    header h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 400; color: #F5E8DC;
+      line-height: 1.2; margin-bottom: 1rem;
+    }
+    header h1 em { font-style: italic; color: var(--accent); }
+    header p {
+      font-size: 1.05rem; color: rgba(245,232,220,.75);
+      font-weight: 300; max-width: 580px; margin: 0 auto 2rem;
+    }
+    .header-meta {
+      display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
+    }
+    .meta-item {
+      display: flex; align-items: center; gap: .5rem;
+      font-size: .8rem; color: rgba(245,232,220,.65); font-weight: 500;
+    }
+    .meta-dot { color: var(--accent); font-size: 1rem; }
+
+    /* ── LAYOUT ── */
+    .page { max-width: 860px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+
+    /* ── SECTION HEADINGS ── */
+    .sec-num {
+      font-size: .68rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--accent);
+      display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem;
+    }
+    .sec-num::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.6rem; font-weight: 400;
+      color: var(--text); margin-bottom: 1.25rem;
+    }
+    h3 {
+      font-size: 1rem; font-weight: 600; color: var(--text);
+      margin-bottom: .6rem; margin-top: 1.5rem;
+    }
+    p { color: var(--mid); font-weight: 300; margin-bottom: 1rem; line-height: 1.8; }
+    section { margin-bottom: 3.5rem; }
+
+    /* ── SUMMARY CARDS ── */
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .sum-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.25rem; text-align: center;
+      box-shadow: 0 2px 16px rgba(200,120,60,.08);
+    }
+    .sum-num {
+      font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 400;
+      color: var(--accent); line-height: 1;
+    }
+    .sum-label { font-size: .72rem; color: var(--muted); font-weight: 500; margin-top: .3rem; }
+
+    /* ── PROBLEM TABLE ── */
+    .problem-list { display: flex; flex-direction: column; gap: .85rem; margin-bottom: 1.5rem; }
+    .problem-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.1rem 1.4rem;
+      display: flex; align-items: flex-start; gap: 1rem;
+    }
+    .prob-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--red-bg); color: var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0; font-weight: 700;
+    }
+    .prob-title { font-size: .9rem; font-weight: 600; color: var(--text); margin-bottom: .2rem; }
+    .prob-desc { font-size: .82rem; color: var(--muted); line-height: 1.5; }
+
+    /* ── BEFORE/AFTER ── */
+    .before-after {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;
+    }
+    .ba-box { border-radius: 10px; overflow: hidden; }
+    .ba-header {
+      padding: .6rem 1rem; font-size: .72rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+    }
+    .ba-before .ba-header { background: var(--red-bg); color: var(--red); }
+    .ba-after  .ba-header { background: var(--green-bg); color: var(--green); }
+    .ba-body { padding: 1rem; font-size: .82rem; line-height: 1.7; }
+    .ba-before .ba-body { background: #fdf4f3; border: 1px solid #f5c6c2; border-top: none; color: var(--red); }
+    .ba-after  .ba-body { background: #f3fbf6; border: 1px solid #b7dfca; border-top: none; color: var(--green); }
+    .ba-body code { font-family: 'JetBrains Mono', monospace; font-size: .8rem; }
+
+    /* ── CODE BLOCKS ── */
+    .code-block {
+      background: var(--code-bg); border-radius: 12px;
+      overflow: hidden; margin: 1.25rem 0;
+      box-shadow: 0 4px 24px rgba(0,0,0,.25);
+    }
+    .code-header {
+      background: rgba(255,255,255,.06);
+      padding: .65rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .code-title { font-size: .72rem; font-weight: 600; color: rgba(245,196,160,.6); letter-spacing: .08em; text-transform: uppercase; }
+    .code-dots { display: flex; gap: .4rem; }
+    .code-dots span {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .code-dots .d1 { background: #ff5f57; }
+    .code-dots .d2 { background: #febc2e; }
+    .code-dots .d3 { background: #28c840; }
+    .code-block pre {
+      padding: 1.5rem 1.75rem; overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem; line-height: 1.75;
+      color: var(--code-text);
+    }
+    .kw  { color: #F08060; }   /* keywords */
+    .fn  { color: #82CFAF; }   /* functions */
+    .str { color: #F0D080; }   /* strings */
+    .cm  { color: #786050; font-style: italic; } /* comments */
+    .num { color: #A8D0F0; }   /* numbers */
+
+    /* ── STEPS ── */
+    .steps { display: flex; flex-direction: column; gap: 1.5rem; margin: 1.5rem 0; }
+    .step {
+      display: flex; gap: 1.25rem; align-items: flex-start;
+    }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; font-weight: 700; font-size: .85rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-body { flex: 1; padding-top: .4rem; }
+    .step-title { font-size: .9rem; font-weight: 600; color: var(--text); margin-bottom: .3rem; }
+    .step-desc { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── RESULTS TABLE ── */
+    .result-table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: .83rem; }
+    .result-table th {
+      background: var(--bg2); padding: .7rem 1rem; text-align: left;
+      font-size: .7rem; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted);
+      border-bottom: 2px solid var(--border);
+    }
+    .result-table td {
+      padding: .7rem 1rem; border-bottom: 1px solid var(--border);
+      color: var(--mid); vertical-align: top;
+    }
+    .result-table tr:last-child td { border-bottom: none; }
+    .result-table tr:hover td { background: var(--bg2); }
+    .badge {
+      display: inline-block; padding: .2rem .6rem; border-radius: 5px;
+      font-size: .68rem; font-weight: 700; letter-spacing: .06em;
+    }
+    .badge-fixed  { background: var(--green-bg); color: var(--green); }
+    .badge-flag   { background: #FFF3E0; color: #E65100; }
+
+    /* ── SKILLS TAGS ── */
+    .skill-tags { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+    .stag {
+      padding: .35rem .9rem; border-radius: 6px;
+      font-size: .75rem; font-weight: 600;
+      background: rgba(232,115,58,.1); color: var(--accent);
+      border: 1px solid rgba(232,115,58,.2);
+    }
+
+    /* ── OUTCOME BOX ── */
+    .outcome-box {
+      background: linear-gradient(135deg, #2C1A0E, #4A2810);
+      border-radius: 16px; padding: 2.5rem;
+      color: #F5E8DC; margin-top: 1.5rem;
+      position: relative; overflow: hidden;
+    }
+    .outcome-box::before {
+      content: '';
+      position: absolute; top: -40px; right: -40px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: rgba(232,115,58,.15); filter: blur(40px);
+    }
+    .outcome-box h3 {
+      color: var(--accent); font-family: 'Fraunces', serif;
+      font-size: 1.3rem; font-weight: 400; margin-bottom: 1rem; margin-top: 0;
+    }
+    .outcome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.25rem; }
+    .outcome-item {
+      background: rgba(255,255,255,.07); border-radius: 10px;
+      padding: 1rem 1.2rem; border: 1px solid rgba(255,255,255,.1);
+    }
+    .oi-title { font-size: .82rem; font-weight: 600; color: #F5C4A0; margin-bottom: .25rem; }
+    .oi-desc  { font-size: .78rem; color: rgba(245,232,220,.65); line-height: 1.5; }
+
+    /* ── AUTHOR CARD ── */
+    .author-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.75rem;
+      display: flex; align-items: center; gap: 1.5rem;
+      box-shadow: 0 2px 16px rgba(200,120,60,.08);
+      margin-top: 3rem;
+    }
+    .author-avatar {
+      width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.75rem;
+    }
+    .author-name { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 400; color: var(--text); }
+    .author-title { font-size: .8rem; color: var(--muted); margin-bottom: .5rem; }
+    .author-links { display: flex; gap: .75rem; }
+    .author-link {
+      font-size: .75rem; font-weight: 600; color: var(--accent);
+      background: rgba(232,115,58,.1); padding: .3rem .75rem;
+      border-radius: 5px; border: 1px solid rgba(232,115,58,.2);
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      .no-print { display: none; }
+      body { background: white; }
+    }
+    @media (max-width: 640px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .before-after { grid-template-columns: 1fr; }
+      .outcome-grid { grid-template-columns: 1fr; }
+      .author-card { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="header-content">
+    <div class="header-label">SQL Portfolio Project · Data Cleaning</div>
+    <h1>Customer Data Cleaning<br><em>&amp; Quality Audit</em></h1>
+    <p>Transforming a messy, inconsistent customer database into a clean, analysis-ready dataset using SQL — ready for CRM import and reporting.</p>
+    <div class="header-meta">
+      <div class="meta-item"><span class="meta-dot">●</span> Ngozi Anyasi</div>
+      <div class="meta-item"><span class="meta-dot">●</span> SQL · SQLite</div>
+      <div class="meta-item"><span class="meta-dot">●</span> 25 records cleaned</div>
+      <div class="meta-item"><span class="meta-dot">●</span> 6 data problems resolved</div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- ══ SUMMARY ══ -->
+  <section>
+    <div class="summary-grid">
+      <div class="sum-card">
+        <div class="sum-num">25</div>
+        <div class="sum-label">Raw Records</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-num">4</div>
+        <div class="sum-label">Duplicates Removed</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-num">6</div>
+        <div class="sum-label">Issues Fixed</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-num">21</div>
+        <div class="sum-label">Clean Records</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 1. OVERVIEW ══ -->
+  <section>
+    <div class="sec-num">01 &nbsp;·&nbsp; Project Overview</div>
+    <h2>The Business Problem</h2>
+    <p>A small Lagos-based business had accumulated customer records across multiple spreadsheets and manual entry points over several months. The result was a database full of inconsistencies — duplicate entries, mixed-case formatting, invalid phone numbers, and missing contact details.</p>
+    <p>This kind of data is a common, real-world problem. When customer records are messy, businesses cannot send accurate communications, cannot trust their reporting, and waste time manually searching for correct information. The solution is a structured SQL data cleaning process — which is exactly what this project delivers.</p>
+
+    <h3>Project Goals</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Identify all data quality issues</div>
+          <div class="step-desc">Audit the raw dataset to find and document every category of problem before touching the data.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Remove duplicate customer records</div>
+          <div class="step-desc">Find and safely remove duplicate entries while preserving the original record.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Standardise all formatting</div>
+          <div class="step-desc">Enforce consistent formatting across emails, names, cities, and status values.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">Flag records that need human follow-up</div>
+          <div class="step-desc">Rather than deleting bad data, flag missing or invalid entries so the business can follow up appropriately.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 2. PROBLEMS FOUND ══ -->
+  <section>
+    <div class="sec-num">02 &nbsp;·&nbsp; Problems Identified</div>
+    <h2>What Was Wrong With the Data</h2>
+    <p>Before writing a single cleaning query, I audited the raw dataset and identified six categories of data quality issues:</p>
+
+    <div class="problem-list">
+      <div class="problem-item">
+        <div class="prob-icon">①</div>
+        <div>
+          <div class="prob-title">Duplicate Records</div>
+          <div class="prob-desc">4 customers appeared more than once with slightly different formatting (e.g. "AMAKA OKAFOR" and "Amaka Okafor" — same person, same email, two records). This inflates customer counts and causes duplicate communications.</div>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="prob-icon">②</div>
+        <div>
+          <div class="prob-title">Inconsistent Email Case</div>
+          <div class="prob-desc">Email addresses were stored in uppercase, lowercase, and mixed case (e.g. CHIDI.EZE@YAHOO.COM vs chidi.eze@yahoo.com). Databases treat these as different — breaking deduplication and search queries.</div>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="prob-icon">③</div>
+        <div>
+          <div class="prob-title">Inconsistent Name &amp; City Formatting</div>
+          <div class="prob-desc">Names stored in ALL CAPS, all lowercase, and proper case mixed together. City names with extra spaces ("&nbsp; lagos &nbsp;") and random capitalisation ("ABUJA", "abuja", "Abuja").</div>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="prob-icon">④</div>
+        <div>
+          <div class="prob-title">Inconsistent Account Status Values</div>
+          <div class="prob-desc">"active", "Active", and "ACTIVE" all meaning the same thing. A clean database needs one consistent format — otherwise filters and reports break silently.</div>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="prob-icon">⑤</div>
+        <div>
+          <div class="prob-title">Invalid Phone Numbers</div>
+          <div class="prob-desc">One record contained "080XXXXXXXX" — a placeholder, not a real number. Phone numbers also had inconsistent formatting: dashes, spaces, and no separators mixed together.</div>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="prob-icon">⑥</div>
+        <div>
+          <div class="prob-title">Missing Email Addresses</div>
+          <div class="prob-desc">One customer record had a completely empty email field — making it impossible to contact them digitally. This needs to be flagged, not silently ignored.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 3. BEFORE/AFTER ══ -->
+  <section>
+    <div class="sec-num">03 &nbsp;·&nbsp; Before &amp; After</div>
+    <h2>The Data Transformation</h2>
+    <p>Here is a direct comparison of sample records before and after cleaning:</p>
+
+    <div class="before-after">
+      <div class="ba-box ba-before">
+        <div class="ba-header">❌ Before — Raw Data</div>
+        <div class="ba-body">
+          <code>id: 1 | AMAKA | OKAFOR</code><br>
+          <code>email: amaka.okafor@gmail.com</code><br>
+          <code>city: lagos</code><br>
+          <code>status: Active</code><br><br>
+          <code>id: 2 | Amaka | Okafor</code><br>
+          <code>email: amaka.okafor@gmail.com</code><br>
+          <code>city: Lagos</code><br>
+          <code>status: active</code><br><br>
+          <code>id: 11 | Uche | Obi</code><br>
+          <code>phone: 080XXXXXXXX</code><br>
+          <code>phone_valid: [not checked]</code>
+        </div>
+      </div>
+      <div class="ba-box ba-after">
+        <div class="ba-header">✅ After — Clean Data</div>
+        <div class="ba-body">
+          <code>id: 1 | Amaka | Okafor</code><br>
+          <code>email: amaka.okafor@gmail.com</code><br>
+          <code>city: Lagos</code><br>
+          <code>status: active</code><br><br>
+          <code>— duplicate removed —</code><br><br><br><br>
+          <code>id: 11 | Uche | Obi</code><br>
+          <code>phone: 080XXXXXXXX</code><br>
+          <code>phone_valid: no - needs review</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 4. THE SQL ══ -->
+  <section>
+    <div class="sec-num">04 &nbsp;·&nbsp; The SQL Queries</div>
+    <h2>Step-by-Step Cleaning Process</h2>
+    <p>All cleaning was performed using SQL in DB Browser for SQLite. Each query below was written, tested, and verified before moving to the next step.</p>
+
+    <h3>Step 1 — Audit for duplicates before deleting anything</h3>
+    <p>A professional always looks before they act. This query finds every email that appears more than once and lists the record IDs involved.</p>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+        <div class="code-title">duplicate_audit.sql</div>
+      </div>
+      <pre><span class="cm">-- Find all duplicate records before touching anything</span>
+<span class="kw">SELECT</span>
+    email,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> times_appearing,
+    <span class="fn">GROUP_CONCAT</span>(id, <span class="str">', '</span>) <span class="kw">AS</span> record_ids
+<span class="kw">FROM</span> customers
+<span class="kw">WHERE</span> email != <span class="str">''</span>
+<span class="kw">GROUP BY</span> <span class="fn">LOWER</span>(email)
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) > <span class="num">1</span>;</pre>
+    </div>
+
+    <h3>Step 2 — Remove duplicates, keep the original</h3>
+    <p>Keep the record with the lowest ID (the earliest entry) and delete all later duplicates safely.</p>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+        <div class="code-title">remove_duplicates.sql</div>
+      </div>
+      <pre><span class="cm">-- Delete duplicates, preserve original (lowest ID) record</span>
+<span class="kw">DELETE FROM</span> customers
+<span class="kw">WHERE</span> id <span class="kw">NOT IN</span> (
+    <span class="kw">SELECT</span> <span class="fn">MIN</span>(id)
+    <span class="kw">FROM</span> customers
+    <span class="kw">WHERE</span> email != <span class="str">''</span>
+    <span class="kw">GROUP BY</span> <span class="fn">LOWER</span>(email)
+)
+<span class="kw">AND</span> email != <span class="str">''</span>;
+
+<span class="cm">-- Verify: should return 21</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_customers <span class="kw">FROM</span> customers;</pre>
+    </div>
+
+    <h3>Step 3 — Standardise email addresses to lowercase</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+        <div class="code-title">standardise_emails.sql</div>
+      </div>
+      <pre><span class="cm">-- Force all email addresses to lowercase</span>
+<span class="kw">UPDATE</span> customers
+<span class="kw">SET</span> email = <span class="fn">LOWER</span>(email);</pre>
+    </div>
+
+    <h3>Step 4 — Proper case for names and cities (with whitespace trim)</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+        <div class="code-title">standardise_names_cities.sql</div>
+      </div>
+      <pre><span class="cm">-- Capitalise first letter, lowercase the rest
+-- TRIM() also removes extra spaces from city names</span>
+<span class="kw">UPDATE</span> customers
+<span class="kw">SET</span>
+    first_name = <span class="fn">UPPER</span>(<span class="fn">SUBSTR</span>(first_name, <span class="num">1</span>, <span class="num">1</span>)) || <span class="fn">LOWER</span>(<span class="fn">SUBSTR</span>(first_name, <span class="num">2</span>)),
+    last_name  = <span class="fn">UPPER</span>(<span class="fn">SUBSTR</span>(last_name, <span class="num">1</span>, <span class="num">1</span>))  || <span class="fn">LOWER</span>(<span class="fn">SUBSTR</span>(last_name, <span class="num">2</span>)),
+    city       = <span class="fn">UPPER</span>(<span class="fn">SUBSTR</span>(<span class="fn">TRIM</span>(city), <span class="num">1</span>, <span class="num">1</span>)) || <span class="fn">LOWER</span>(<span class="fn">SUBSTR</span>(<span class="fn">TRIM</span>(city), <span class="num">2</span>));</pre>
+    </div>
+
+    <h3>Step 5 — Standardise account status values</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+        <div class="code-title">standardise_status.sql</div>
+      </div>
+      <pre><span class="cm">-- All status values to lowercase, trim any stray spaces</span>
+<span class="kw">UPDATE</span> customers
+<span class="kw">SET</span> account_status = <span class="fn">LOWER</span>(<span class="fn">TRIM</span>(account_status));
+
+<span class="cm">-- Verify: should show only 'active', 'inactive', 'suspended'</span>
+<span class="kw">SELECT DISTINCT</span> account_status <span class="kw">FROM</span> customers;</pre>
+    </div>
+
+    <h3>Step 6 — Flag invalid phones and missing emails for follow-up</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+        <div class="code-title">flag_invalid_records.sql</div>
+      </div>
+      <pre><span class="cm">-- Add validation columns</span>
+<span class="kw">ALTER TABLE</span> customers <span class="kw">ADD COLUMN</span> phone_valid TEXT <span class="kw">DEFAULT</span> <span class="str">'yes'</span>;
+<span class="kw">ALTER TABLE</span> customers <span class="kw">ADD COLUMN</span> email_valid TEXT <span class="kw">DEFAULT</span> <span class="str">'yes'</span>;
+
+<span class="cm">-- Flag placeholder or missing phone numbers</span>
+<span class="kw">UPDATE</span> customers
+<span class="kw">SET</span> phone_valid = <span class="str">'no - needs review'</span>
+<span class="kw">WHERE</span> phone <span class="kw">GLOB</span> <span class="str">'*X*'</span>
+   <span class="kw">OR</span> phone = <span class="str">''</span>
+   <span class="kw">OR</span> <span class="fn">LENGTH</span>(<span class="fn">REPLACE</span>(<span class="fn">REPLACE</span>(<span class="fn">REPLACE</span>(phone,<span class="str">'-'</span>,<span class="str">''</span>),<span class="str">' '</span>,<span class="str">''</span>),<span class="str">'0'</span>,<span class="str">''</span>)) < <span class="num">3</span>;
+
+<span class="cm">-- Flag missing email addresses</span>
+<span class="kw">UPDATE</span> customers
+<span class="kw">SET</span> email_valid = <span class="str">'no - missing'</span>
+<span class="kw">WHERE</span> email = <span class="str">''</span> <span class="kw">OR</span> email <span class="kw">IS NULL</span>;
+
+<span class="cm">-- View all records that need human follow-up</span>
+<span class="kw">SELECT</span> id, first_name, last_name, phone, phone_valid, email, email_valid
+<span class="kw">FROM</span> customers
+<span class="kw">WHERE</span> phone_valid != <span class="str">'yes'</span> <span class="kw">OR</span> email_valid != <span class="str">'yes'</span>;</pre>
+    </div>
+  </section>
+
+  <!-- ══ 5. RESULTS ══ -->
+  <section>
+    <div class="sec-num">05 &nbsp;·&nbsp; Results</div>
+    <h2>What Was Fixed</h2>
+    <p>Here is a full summary of every issue found and how it was resolved:</p>
+
+    <table class="result-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Problem</th>
+          <th>Records Affected</th>
+          <th>Resolution</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Duplicate customer records</td>
+          <td>4 duplicates (8 rows total)</td>
+          <td>Deleted duplicates, kept earliest record by ID</td>
+          <td><span class="badge badge-fixed">✓ Fixed</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Mixed-case email addresses</td>
+          <td>21 records</td>
+          <td>LOWER() applied to all email values</td>
+          <td><span class="badge badge-fixed">✓ Fixed</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Inconsistent name capitalisation</td>
+          <td>21 records</td>
+          <td>Proper case applied via SUBSTR + UPPER + LOWER</td>
+          <td><span class="badge badge-fixed">✓ Fixed</span></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>City name spacing &amp; capitalisation</td>
+          <td>21 records</td>
+          <td>TRIM() + proper case formatting applied</td>
+          <td><span class="badge badge-fixed">✓ Fixed</span></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Inconsistent account_status values</td>
+          <td>21 records</td>
+          <td>LOWER(TRIM()) — standardised to 3 values</td>
+          <td><span class="badge badge-fixed">✓ Fixed</span></td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Invalid / placeholder phone number</td>
+          <td>1 record</td>
+          <td>Flagged as "no - needs review" in phone_valid column</td>
+          <td><span class="badge badge-flag">⚑ Flagged</span></td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Missing email address</td>
+          <td>1 record</td>
+          <td>Flagged as "no - missing" in email_valid column</td>
+          <td><span class="badge badge-flag">⚑ Flagged</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══ 6. OUTCOME ══ -->
+  <section>
+    <div class="sec-num">06 &nbsp;·&nbsp; Business Outcome</div>
+    <h2>What This Means for the Business</h2>
+
+    <div class="outcome-box">
+      <h3>From unusable to analysis-ready</h3>
+      <p style="color:rgba(245,232,220,.8); font-weight:300; margin-bottom:0">
+        The cleaned dataset is now ready for CRM import, email marketing, customer reporting, and further analysis in Tableau or Excel — none of which was reliably possible with the raw data.
+      </p>
+      <div class="outcome-grid">
+        <div class="outcome-item">
+          <div class="oi-title">✅ No more duplicate emails</div>
+          <div class="oi-desc">Customers won't receive the same message twice. Email lists are accurate.</div>
+        </div>
+        <div class="outcome-item">
+          <div class="oi-title">✅ Reliable reporting</div>
+          <div class="oi-desc">Customer counts, city breakdowns, and status reports now reflect reality.</div>
+        </div>
+        <div class="outcome-item">
+          <div class="oi-title">✅ Clean CRM import</div>
+          <div class="oi-desc">Data can be imported directly into any CRM without further manual correction.</div>
+        </div>
+        <div class="outcome-item">
+          <div class="oi-title">✅ Flagged for follow-up</div>
+          <div class="oi-desc">2 records flagged for the sales team to update — nothing silently lost.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 7. SKILLS ══ -->
+  <section>
+    <div class="sec-num">07 &nbsp;·&nbsp; Skills Demonstrated</div>
+    <h2>What This Project Shows</h2>
+    <p>This project demonstrates the following technical and professional skills:</p>
+    <div class="skill-tags">
+      <span class="stag">SQL — SELECT, UPDATE, DELETE</span>
+      <span class="stag">Subqueries</span>
+      <span class="stag">GROUP BY &amp; HAVING</span>
+      <span class="stag">String functions (LOWER, UPPER, TRIM, SUBSTR)</span>
+      <span class="stag">Data Auditing</span>
+      <span class="stag">Duplicate Detection</span>
+      <span class="stag">Data Standardisation</span>
+      <span class="stag">ALTER TABLE</span>
+      <span class="stag">Validation Flagging</span>
+      <span class="stag">SQLite / DB Browser</span>
+      <span class="stag">Business-first thinking</span>
+    </div>
+  </section>
+
+  <!-- ══ AUTHOR ══ -->
+  <div class="author-card">
+    <div class="author-avatar">👩🏾‍💼</div>
+    <div>
+      <div class="author-name">Ngozi Anyasi</div>
+      <div class="author-title">AI Workflow Assistant · Lagos, Nigeria · Available for Remote Work</div>
+      <div class="author-links">
+        <a href="mailto:ng.anyasi@gmail.com" class="author-link">✉ ng.anyasi@gmail.com</a>
+        <a href="https://www.linkedin.com/in/ngozi-anyasi" class="author-link">💼 LinkedIn</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Content Brief Generator — Case Study · Ngozi Anyasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --accent:    #E8733A;
+      --accent2:   #C8922A;
+      --bg:        #FDF6EE;
+      --bg2:       #FEF0E2;
+      --surface:   #FFFFFF;
+      --border:    rgba(200,140,100,0.18);
+      --text:      #2C1A0E;
+      --mid:       #5C3D26;
+      --muted:     #9A7060;
+      --green:     #2E7D52;
+      --green-bg:  #EAF5EE;
+      --purple:    #6B3FA0;
+      --purple-bg: #F3EEFF;
+      --code-bg:   #1E1410;
+      --code-text: #F5C4A0;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.7;
+    }
+    a { color: var(--accent); }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #1A0A1A 0%, #2A1040 60%, #3A1A50 100%);
+      padding: 4rem 2rem 3rem; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 50% 70% at 80% 50%, rgba(180,100,255,.18) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 50% at 20% 60%, rgba(232,115,58,.14) 0%, transparent 55%);
+    }
+    .header-content { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+    .header-label {
+      display: inline-block;
+      font-size: .7rem; font-weight: 600; letter-spacing: .18em;
+      text-transform: uppercase; color: #C4A0FF;
+      background: rgba(180,100,255,.15); border: 1px solid rgba(180,100,255,.3);
+      padding: .35rem 1rem; border-radius: 100px; margin-bottom: 1.5rem;
+    }
+    header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 400; color: #F5EEF8;
+      line-height: 1.2; margin-bottom: 1rem;
+    }
+    header h1 em { font-style: italic; color: #C4A0FF; }
+    header p {
+      font-size: 1.05rem; color: rgba(245,238,248,.72);
+      font-weight: 300; max-width: 600px; margin: 0 auto 2rem;
+    }
+    .header-meta {
+      display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
+    }
+    .meta-item {
+      display: flex; align-items: center; gap: .5rem;
+      font-size: .8rem; color: rgba(245,238,248,.6); font-weight: 500;
+    }
+    .meta-dot { color: #C4A0FF; }
+
+    /* ── LAYOUT ── */
+    .page { max-width: 880px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+    .sec-num {
+      font-size: .68rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--accent);
+      display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem;
+    }
+    .sec-num::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem; font-weight: 400; color: var(--text); margin-bottom: 1.25rem;
+    }
+    h3 { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: .65rem; margin-top: 1.75rem; }
+    p { color: var(--mid); font-weight: 300; margin-bottom: 1rem; line-height: 1.8; }
+    section { margin-bottom: 3.5rem; }
+
+    /* ── SUMMARY ── */
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .sum-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.25rem; text-align: center;
+      box-shadow: 0 2px 16px rgba(200,120,60,.08);
+    }
+    .sum-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem; font-weight: 400; color: var(--accent); line-height: 1;
+    }
+    .sum-label { font-size: .72rem; color: var(--muted); font-weight: 500; margin-top: .3rem; }
+
+    /* ── PROMPT ENGINEERING EXPLAINER ── */
+    .pe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+    .pe-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(200,120,60,.06);
+    }
+    .pe-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem; font-weight: 300; color: var(--accent);
+      line-height: 1; margin-bottom: .5rem;
+    }
+    .pe-title { font-size: .9rem; font-weight: 600; color: var(--text); margin-bottom: .35rem; }
+    .pe-desc { font-size: .82rem; color: var(--muted); line-height: 1.6; margin-bottom: .65rem; }
+    .pe-example {
+      background: var(--bg2); border-radius: 6px; padding: .65rem .9rem;
+      font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+      color: var(--accent); line-height: 1.5;
+    }
+
+    /* ── COMPARISON ── */
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+    .compare-card { border-radius: 12px; overflow: hidden; }
+    .cc-header { padding: .7rem 1.2rem; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .cc-weak .cc-header { background: #FDF4F3; color: #C0392B; border: 1px solid #F5C6C2; border-bottom: none; }
+    .cc-strong .cc-header { background: var(--green-bg); color: var(--green); border: 1px solid #B7DFCA; border-bottom: none; }
+    .cc-body { padding: 1.25rem; font-size: .83rem; line-height: 1.7; }
+    .cc-weak .cc-body { background: #FDF9F8; border: 1px solid #F5C6C2; border-top: none; color: #7B2424; }
+    .cc-strong .cc-body { background: #F5FCF8; border: 1px solid #B7DFCA; border-top: none; color: #1B5E3A; }
+
+    /* ── CODE BLOCK ── */
+    .code-block {
+      background: var(--code-bg); border-radius: 12px;
+      overflow: hidden; margin: 1.25rem 0;
+      box-shadow: 0 4px 24px rgba(0,0,0,.25);
+    }
+    .code-header {
+      background: rgba(255,255,255,.06); padding: .65rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .code-title { font-size: .72rem; font-weight: 600; color: rgba(245,196,160,.6); letter-spacing: .08em; text-transform: uppercase; }
+    .code-dots { display: flex; gap: .4rem; }
+    .code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .cd1 { background: #ff5f57; } .cd2 { background: #febc2e; } .cd3 { background: #28c840; }
+    .code-block pre {
+      padding: 1.5rem 1.75rem; overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem; line-height: 1.8; color: var(--code-text);
+    }
+    .kw  { color: #C4A0FF; }
+    .str { color: #F0D080; }
+    .cm  { color: #786050; font-style: italic; }
+    .var { color: #82CFAF; }
+    .fn  { color: #F5C4A0; }
+
+    /* ── FEATURE GRID ── */
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.4rem;
+      box-shadow: 0 2px 12px rgba(200,120,60,.06);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .feature-card:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(200,120,60,.12); }
+    .fc-icon { font-size: 1.4rem; margin-bottom: .75rem; }
+    .fc-title { font-size: .88rem; font-weight: 600; color: var(--text); margin-bottom: .35rem; }
+    .fc-desc { font-size: .78rem; color: var(--muted); line-height: 1.55; }
+
+    /* ── PROMPT ANATOMY ── */
+    .prompt-anatomy {
+      background: var(--code-bg); border-radius: 14px; overflow: hidden;
+      margin: 1.5rem 0; box-shadow: 0 4px 24px rgba(0,0,0,.25);
+    }
+    .pa-header {
+      background: rgba(255,255,255,.06); padding: .75rem 1.5rem;
+      font-size: .72rem; font-weight: 600; color: rgba(245,196,160,.6);
+      letter-spacing: .1em; text-transform: uppercase;
+      display: flex; gap: .5rem; align-items: center;
+    }
+    .pa-part {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      display: flex; gap: 1.25rem;
+    }
+    .pa-part:last-child { border-bottom: none; }
+    .pa-label {
+      font-size: .65rem; font-weight: 700; letter-spacing: .12em;
+      text-transform: uppercase; min-width: 90px; flex-shrink: 0;
+      padding-top: .15rem;
+    }
+    .pa-role    { color: #C4A0FF; }
+    .pa-context { color: #82CFAF; }
+    .pa-input   { color: #F0D080; }
+    .pa-instruct{ color: #F5A080; }
+    .pa-format  { color: #80D0FF; }
+    .pa-text { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--code-text); line-height: 1.6; }
+
+    /* ── USE CASES ── */
+    .use-case-list { display: flex; flex-direction: column; gap: .85rem; margin: 1.25rem 0; }
+    .use-case {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.1rem 1.4rem;
+      display: flex; align-items: flex-start; gap: 1rem;
+    }
+    .uc-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(232,115,58,.1); color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .uc-title { font-size: .9rem; font-weight: 600; color: var(--text); margin-bottom: .2rem; }
+    .uc-desc { font-size: .82rem; color: var(--muted); line-height: 1.5; }
+
+    /* ── SKILLS TAGS ── */
+    .skill-tags { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+    .stag {
+      padding: .35rem .9rem; border-radius: 6px; font-size: .75rem; font-weight: 600;
+      background: rgba(232,115,58,.1); color: var(--accent);
+      border: 1px solid rgba(232,115,58,.2);
+    }
+
+    /* ── OUTCOME BOX ── */
+    .outcome-box {
+      background: linear-gradient(135deg, #1A0A1A, #2A1040);
+      border-radius: 16px; padding: 2.5rem; color: #F5EEF8;
+      margin-top: 1.5rem; position: relative; overflow: hidden;
+    }
+    .outcome-box::before {
+      content: ''; position: absolute; top: -40px; right: -40px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: rgba(180,100,255,.12); filter: blur(40px);
+    }
+    .outcome-box h3 {
+      color: #C4A0FF; font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem; font-weight: 400; margin-bottom: 1rem; margin-top: 0;
+    }
+    .outcome-box p { color: rgba(245,238,248,.78); font-weight: 300; }
+    .outcome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.25rem; }
+    .outcome-item {
+      background: rgba(255,255,255,.07); border-radius: 10px;
+      padding: 1rem 1.2rem; border: 1px solid rgba(255,255,255,.1);
+    }
+    .oi-title { font-size: .82rem; font-weight: 600; color: #C4A0FF; margin-bottom: .25rem; }
+    .oi-desc  { font-size: .78rem; color: rgba(245,238,248,.62); line-height: 1.5; }
+
+    /* ── AUTHOR ── */
+    .author-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.75rem;
+      display: flex; align-items: center; gap: 1.5rem;
+      box-shadow: 0 2px 16px rgba(200,120,60,.08); margin-top: 3rem;
+    }
+    .author-avatar {
+      width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center; font-size: 1.75rem;
+    }
+    .author-name { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 400; color: var(--text); }
+    .author-title { font-size: .8rem; color: var(--muted); margin-bottom: .5rem; }
+    .author-links { display: flex; gap: .75rem; }
+    .author-link {
+      font-size: .75rem; font-weight: 600; color: var(--accent);
+      background: rgba(232,115,58,.1); padding: .3rem .75rem;
+      border-radius: 5px; border: 1px solid rgba(232,115,58,.2);
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid { grid-template-columns: repeat(2,1fr); }
+      .pe-grid, .compare-grid, .outcome-grid { grid-template-columns: 1fr; }
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .author-card { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-content">
+    <div class="header-label">AI Tools · Portfolio Project 3</div>
+    <h1>AI Content Brief<br><em>Generator</em></h1>
+    <p>A prompt-engineered web tool that turns four business inputs into a complete, professional content strategy — powered by Claude AI and built to solve a real business problem.</p>
+    <div class="header-meta">
+      <div class="meta-item"><span class="meta-dot">●</span> Ngozi Anyasi</div>
+      <div class="meta-item"><span class="meta-dot">●</span> Claude AI · Prompt Engineering</div>
+      <div class="meta-item"><span class="meta-dot">●</span> 7-section content brief</div>
+      <div class="meta-item"><span class="meta-dot">●</span> Live working tool</div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- SUMMARY -->
+  <section>
+    <div class="summary-grid">
+      <div class="sum-card"><div class="sum-num">4</div><div class="sum-label">Inputs Required</div></div>
+      <div class="sum-card"><div class="sum-num">7</div><div class="sum-label">Brief Sections Generated</div></div>
+      <div class="sum-card"><div class="sum-num">~30s</div><div class="sum-label">Generation Time</div></div>
+      <div class="sum-card"><div class="sum-num">∞</div><div class="sum-label">Businesses It Can Serve</div></div>
+    </div>
+  </section>
+
+  <!-- 01 OVERVIEW -->
+  <section>
+    <div class="sec-num">01 &nbsp;·&nbsp; Project Overview</div>
+    <h2>The Business Problem</h2>
+    <p>Content writers need briefs. But most small business owners don't know how to write them. They describe what they want in vague terms — "something professional" or "posts that get more customers" — and writers come back with the wrong thing. The briefing process wastes time on both sides and produces inconsistent results.</p>
+    <p>Hiring a content strategist to write a proper brief costs hundreds of dollars and takes days. Most small businesses simply skip it — and their content suffers as a result.</p>
+    <p><strong>This tool solves that problem in 30 seconds, for free.</strong></p>
+
+    <div class="use-case-list">
+      <div class="use-case">
+        <div class="uc-icon">💼</div>
+        <div>
+          <div class="uc-title">Who this is built for</div>
+          <div class="uc-desc">Small business owners, freelancers, coaches, consultants, and online sellers who create content but don't have a dedicated content strategist — which is most of them.</div>
+        </div>
+      </div>
+      <div class="use-case">
+        <div class="uc-icon">⏱</div>
+        <div>
+          <div class="uc-title">What it replaces</div>
+          <div class="uc-desc">A 2-hour strategy session with a content consultant, or a week of back-and-forth with a writer who didn't get the right direction the first time.</div>
+        </div>
+      </div>
+      <div class="use-case">
+        <div class="uc-icon">🎯</div>
+        <div>
+          <div class="uc-title">What it produces</div>
+          <div class="uc-desc">A 7-section professional content brief — brand snapshot, content goals, audience profile, content topics, tone guide, key messages, and a one-month content calendar — specific to that exact business.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 PROMPT ENGINEERING -->
+  <section>
+    <div class="sec-num">02 &nbsp;·&nbsp; The Core Skill — Prompt Engineering</div>
+    <h2>What Makes This Different From Just Asking AI</h2>
+    <p>Anyone can open Claude and ask "write me a content brief." The result will be vague and generic. What makes this tool valuable is the <strong>engineered prompt</strong> running behind the scenes — a carefully structured instruction set that forces the AI to produce specific, structured, professional output every single time.</p>
+
+    <h3>The 5 Parts of a Professional Prompt</h3>
+    <div class="pe-grid">
+      <div class="pe-card">
+        <div class="pe-num">01</div>
+        <div class="pe-title">Role Assignment</div>
+        <div class="pe-desc">Tell the AI who to be. This shifts the entire register of its response — it stops being a chatbot and becomes a specialist.</div>
+        <div class="pe-example">"You are an expert content strategist with 15 years of experience…"</div>
+      </div>
+      <div class="pe-card">
+        <div class="pe-num">02</div>
+        <div class="pe-title">Context Setting</div>
+        <div class="pe-desc">Give the AI the situation. It needs to understand what problem it is solving and for whom.</div>
+        <div class="pe-example">"A business owner has come to you for help creating a content brief…"</div>
+      </div>
+      <div class="pe-card">
+        <div class="pe-num">03</div>
+        <div class="pe-title">Dynamic Input Injection</div>
+        <div class="pe-desc">Pass the user's real data into the prompt using variables. This is what makes every brief unique to that business.</div>
+        <div class="pe-example">Business Name: ${businessName}<br>Target Audience: ${audience}</div>
+      </div>
+      <div class="pe-card">
+        <div class="pe-num">04</div>
+        <div class="pe-title">Precise Instructions</div>
+        <div class="pe-desc">Tell the AI exactly what to produce — section by section, with specific requirements for each. Vague instructions produce vague output.</div>
+        <div class="pe-example">"6 specific content ideas, each with a title, angle, and recommended platform…"</div>
+      </div>
+      <div class="pe-card">
+        <div class="pe-num">05</div>
+        <div class="pe-title">Format Requirements</div>
+        <div class="pe-desc">Specify how the output should be structured. Without this, AI returns walls of unformatted text that are hard to use.</div>
+        <div class="pe-example">"Format with clear headings. Make it immediately usable by a content writer…"</div>
+      </div>
+      <div class="pe-card" style="background: linear-gradient(135deg, rgba(232,115,58,.06), rgba(200,146,42,.06)); border-color: rgba(232,115,58,.25);">
+        <div class="pe-num" style="color: var(--accent2);">Key</div>
+        <div class="pe-title">Why This Matters</div>
+        <div class="pe-desc">The difference between a generic AI response and a professional one is entirely in the prompt. This is the skill companies are hiring for — and this project demonstrates it with a working product.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 WEAK VS STRONG -->
+  <section>
+    <div class="sec-num">03 &nbsp;·&nbsp; Weak vs Engineered Prompt</div>
+    <h2>The Difference a Prompt Makes</h2>
+    <p>Both of these prompts were sent to the same AI model. The only difference is the quality of the instruction. This is what prompt engineering looks like in practice.</p>
+
+    <div class="compare-grid">
+      <div class="compare-card cc-weak">
+        <div class="cc-header">❌ Weak Prompt — What Most People Do</div>
+        <div class="cc-body">
+          <p style="color:#7B2424;font-size:.85rem;line-height:1.7;margin:0"><strong>The prompt:</strong><br>"Write a content brief for a business."</p>
+          <br>
+          <p style="color:#7B2424;font-size:.85rem;line-height:1.7;margin:0"><strong>What you get:</strong><br>A generic 3-paragraph response about what a content brief "should include" — not an actual brief. No topics. No calendar. Not useful to any specific business.</p>
+        </div>
+      </div>
+      <div class="compare-card cc-strong">
+        <div class="cc-header">✅ Engineered Prompt — What This Tool Does</div>
+        <div class="cc-body">
+          <p style="color:#1B5E3A;font-size:.85rem;line-height:1.7;margin:0"><strong>The prompt:</strong><br>672 words of structured instruction with role, context, dynamic business data, section-by-section requirements, and format rules.</p>
+          <br>
+          <p style="color:#1B5E3A;font-size:.85rem;line-height:1.7;margin:0"><strong>What you get:</strong><br>7 fully populated sections specific to that exact business — ready to hand to a content writer immediately.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 THE PROMPT -->
+  <section>
+    <div class="sec-num">04 &nbsp;·&nbsp; The Prompt Architecture</div>
+    <h2>Inside the Engineered Prompt</h2>
+    <p>Here is the full prompt structure used by this tool — with each part labelled so you can see exactly what role it plays:</p>
+
+    <div class="prompt-anatomy">
+      <div class="pa-header">
+        <div class="code-dots" style="display:flex;gap:.4rem">
+          <span style="width:10px;height:10px;border-radius:50%;background:#ff5f57;display:block"></span>
+          <span style="width:10px;height:10px;border-radius:50%;background:#febc2e;display:block"></span>
+          <span style="width:10px;height:10px;border-radius:50%;background:#28c840;display:block"></span>
+        </div>
+        &nbsp; engineered-prompt.txt — Annotated Structure
+      </div>
+      <div class="pa-part">
+        <div class="pa-label pa-role">ROLE</div>
+        <div class="pa-text">You are an expert content strategist with 15 years of experience helping small and medium businesses grow through clear, targeted, high-converting content.</div>
+      </div>
+      <div class="pa-part">
+        <div class="pa-label pa-context">CONTEXT</div>
+        <div class="pa-text">A business owner has come to you for a content brief. Here are their details:</div>
+      </div>
+      <div class="pa-part">
+        <div class="pa-label pa-input">DYNAMIC INPUT</div>
+        <div class="pa-text">Business Name: <span style="color:#F0D080">${businessName}</span><br>Business Type: <span style="color:#F0D080">${businessType}</span><br>Target Audience: <span style="color:#F0D080">${audience}</span><br>Primary Goal: <span style="color:#F0D080">${goal}</span><br>Tone of Voice: <span style="color:#F0D080">${tone}</span></div>
+      </div>
+      <div class="pa-part">
+        <div class="pa-label pa-instruct">INSTRUCTIONS</div>
+        <div class="pa-text">Create a complete, professional content brief with exactly these 7 sections. Be SPECIFIC to this business — no generic advice. Every recommendation must make sense for THIS business, THIS audience, and THIS goal.<br><br>1. BRAND SNAPSHOT — 2-3 sentences…<br>2. CONTENT GOALS — 3 specific, measurable objectives…<br>3. TARGET AUDIENCE PROFILE — age, lifestyle, challenges…<br>4. SUGGESTED CONTENT TOPICS — 6 ideas with title, angle, platform…<br>5. TONE & VOICE GUIDE — 5 guidelines, 3 DOs and 2 DON'Ts…<br>6. KEY MESSAGES — 4 core brand messages…<br>7. CONTENT CALENDAR — one-month posting schedule…</div>
+      </div>
+      <div class="pa-part">
+        <div class="pa-label pa-format">FORMAT</div>
+        <div class="pa-text">Format with clear headings for each section. Write professionally but warmly. Make it immediately usable by a content writer who has never heard of this business before.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 TOOL FEATURES -->
+  <section>
+    <div class="sec-num">05 &nbsp;·&nbsp; Tool Features</div>
+    <h2>What the Tool Does</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="fc-icon">🎨</div>
+        <div class="fc-title">Tone Chips</div>
+        <div class="fc-desc">Clickable tone selectors (warm, bold, professional, playful etc.) make it fast to configure — no typing required.</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">✅</div>
+        <div class="fc-title">Input Validation</div>
+        <div class="fc-desc">Required fields are checked before generating — the tool won't run on incomplete data.</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">⏳</div>
+        <div class="fc-title">Animated Loading</div>
+        <div class="fc-desc">Step-by-step loading indicators show exactly what the AI is doing while it generates the brief.</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">📋</div>
+        <div class="fc-title">One-Click Copy</div>
+        <div class="fc-desc">The full brief can be copied to clipboard in one click — ready to paste into a Google Doc or email.</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">🖨</div>
+        <div class="fc-title">Print to PDF</div>
+        <div class="fc-desc">Print the brief directly as a PDF — formatted and ready to share with a client or writer.</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">♾</div>
+        <div class="fc-title">Unlimited Use</div>
+        <div class="fc-desc">Generates a unique brief for any business, in any industry, with any goal — no limitations.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 BUSINESS IMPACT -->
+  <section>
+    <div class="sec-num">06 &nbsp;·&nbsp; Business Impact</div>
+    <h2>What This Tool Delivers</h2>
+
+    <div class="outcome-box">
+      <h3>From hours to 30 seconds</h3>
+      <p>A proper content brief from a human strategist takes 2–5 hours to produce and costs $150–$500. This tool produces an equivalent output in under 30 seconds, for any business, in any niche, at any time of day. That is the value of combining business knowledge with AI tools.</p>
+      <div class="outcome-grid">
+        <div class="outcome-item">
+          <div class="oi-title">✅ Immediately usable</div>
+          <div class="oi-desc">Every section is specific enough to hand directly to a content writer — no further interpretation needed.</div>
+        </div>
+        <div class="outcome-item">
+          <div class="oi-title">✅ Infinitely scalable</div>
+          <div class="oi-desc">Works for one client or one thousand. Each brief is unique because each set of inputs is unique.</div>
+        </div>
+        <div class="outcome-item">
+          <div class="oi-title">✅ Solves a real pain point</div>
+          <div class="oi-desc">Bad briefs are one of the most common causes of poor content. This tool eliminates the problem at source.</div>
+        </div>
+        <div class="outcome-item">
+          <div class="oi-title">✅ Demonstrates AI fluency</div>
+          <div class="oi-desc">This is not a chatbot conversation — it is an engineered AI workflow with a real interface and a real use case.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 SKILLS -->
+  <section>
+    <div class="sec-num">07 &nbsp;·&nbsp; Skills Demonstrated</div>
+    <h2>What This Project Shows</h2>
+    <p>This project demonstrates the following technical and professional capabilities:</p>
+    <div class="skill-tags">
+      <span class="stag">Prompt Engineering</span>
+      <span class="stag">Claude AI Integration</span>
+      <span class="stag">Anthropic API</span>
+      <span class="stag">Dynamic Variable Injection</span>
+      <span class="stag">AI Output Structuring</span>
+      <span class="stag">Tool Design & UX</span>
+      <span class="stag">Content Strategy</span>
+      <span class="stag">Business Problem Solving</span>
+      <span class="stag">HTML / CSS / JavaScript</span>
+      <span class="stag">API Integration</span>
+      <span class="stag">AI Fluency</span>
+    </div>
+  </section>
+
+  <!-- AUTHOR -->
+  <div class="author-card">
+    <div class="author-avatar">👩🏾‍💼</div>
+    <div>
+      <div class="author-name">Ngozi Anyasi</div>
+      <div class="author-title">AI Workflow Assistant · Lagos, Nigeria · Available for Remote Work</div>
+      <div class="author-links">
+        <a href="mailto:ng.anyasi@gmail.com" class="author-link">✉ ng.anyasi@gmail.com</a>
+        <a href="https://www.linkedin.com/in/ngozi-anyasi" class="author-link">💼 LinkedIn</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
